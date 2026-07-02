@@ -85,6 +85,12 @@ class TestReadJson:
         with pytest.raises(FileNotFoundError):
             read_json(tmp_dir / "missing.json")
 
+    def test_read_invalid_json(self, tmp_dir):
+        filepath = tmp_dir / "bad.json"
+        filepath.write_text("not valid json{{{", encoding="utf-8")
+        with pytest.raises(ValueError, match="Invalid JSON"):
+            read_json(filepath)
+
 
 class TestWriteJson:
     def test_write_json_dict(self, tmp_dir):
@@ -97,6 +103,11 @@ class TestWriteJson:
         filepath = tmp_dir / "nested" / "dir" / "data.json"
         write_json(filepath, [1, 2, 3])
         assert json.loads(filepath.read_text(encoding="utf-8")) == [1, 2, 3]
+
+    def test_write_json_non_serializable(self, tmp_dir):
+        filepath = tmp_dir / "bad.json"
+        with pytest.raises(TypeError, match="not JSON serializable"):
+            write_json(filepath, {1, 2, 3})
 
 
 class TestListFiles:

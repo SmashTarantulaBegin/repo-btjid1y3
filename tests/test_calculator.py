@@ -60,6 +60,10 @@ class TestPower:
     def test_power_zero_exponent(self):
         assert power(5, 0) == 1
 
+    def test_power_overflow(self):
+        with pytest.raises(OverflowError, match="too large"):
+            power(10.0, 1000)
+
 
 class TestSqrt:
     def test_sqrt_positive(self):
@@ -114,6 +118,10 @@ class TestGcd:
     def test_gcd_coprime(self):
         assert gcd(7, 13) == 1
 
+    def test_gcd_non_integer_raises(self):
+        with pytest.raises(TypeError, match="gcd requires integer arguments"):
+            gcd(1.5, 3)
+
 
 class TestLcm:
     def test_lcm(self):
@@ -121,3 +129,7 @@ class TestLcm:
 
     def test_lcm_zero(self):
         assert lcm(0, 5) == 0
+
+    def test_lcm_non_integer_raises(self):
+        with pytest.raises(TypeError, match="lcm requires integer arguments"):
+            lcm(2.5, 5)

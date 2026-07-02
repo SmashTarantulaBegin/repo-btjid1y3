@@ -32,8 +32,12 @@ def count_consonants(s: str) -> int:
 
 def truncate(s: str, max_length: int, suffix: str = "...") -> str:
     """Truncate a string to max_length, appending suffix if truncated."""
+    if max_length < 0:
+        raise ValueError("max_length must be non-negative")
     if len(s) <= max_length:
         return s
+    if max_length < len(suffix):
+        return s[:max_length]
     return s[: max_length - len(suffix)] + suffix
 
 
@@ -54,6 +58,8 @@ def extract_emails(text: str) -> List[str]:
 
 def wrap_text(text: str, width: int = 80) -> str:
     """Wrap text to specified width."""
+    if width <= 0:
+        raise ValueError("Width must be positive")
     words = text.split()
     lines: List[str] = []
     current_line: List[str] = []

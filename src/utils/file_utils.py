@@ -1,6 +1,7 @@
 """File handling utilities."""
 
 import json
+import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Union
 
@@ -25,15 +26,21 @@ def write_text(filepath: Union[str, Path], content: str, append: bool = False) -
 def read_json(filepath: Union[str, Path]) -> Any:
     """Read and parse a JSON file."""
     content = read_text(filepath)
-    return json.loads(content)
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Invalid JSON in file {filepath}: {e}") from e
 
 
 def write_json(filepath: Union[str, Path], data: Any, indent: int = 2) -> None:
     """Write data to a JSON file."""
     path = Path(filepath)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=indent, ensure_ascii=False)
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=indent, ensure_ascii=False)
+    except TypeError as e:
+        raise TypeError(f"Data is not JSON serializable for file {filepath}: {e}") from e
 
 
 def list_files(
@@ -75,16 +82,17 @@ def ensure_directory(directory: Union[str, Path]) -> Path:
 def safe_delete(filepath: Union[str, Path]) -> bool:
     """Safely delete a file if it exists. Returns True if deleted."""
     path = Path(filepath)
-    if path.exists() and path.is_file():
-        path.unlink()
-        return True
+    try:
+        if path.exists() and path.is_file():
+            path.unlink()
+            return True
+    except OSError:
+        return False
     return False
 
 
 def copy_file(src: Union[str, Path], dst: Union[str, Path]) -> Path:
     """Copy a file from src to dst."""
-    import shutil
-
     src_path = Path(src)
     dst_path = Path(dst)
     if not src_path.exists():

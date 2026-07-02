@@ -30,7 +30,13 @@ def divide(a: Number, b: Number) -> float:
 
 def power(base: Number, exponent: Number) -> Number:
     """Raise base to the power of exponent."""
-    return base**exponent
+    try:
+        result = base**exponent
+    except OverflowError as e:
+        raise OverflowError(f"Result of {base}**{exponent} is too large to represent") from e
+    if isinstance(result, float) and (math.isinf(result) or math.isnan(result)):
+        raise OverflowError(f"Result of {base}**{exponent} is too large to represent")
+    return result
 
 
 def sqrt(n: Number) -> float:
@@ -72,6 +78,8 @@ def median(numbers: List[Number]) -> float:
 
 def gcd(a: int, b: int) -> int:
     """Return the greatest common divisor of a and b."""
+    if not isinstance(a, int) or not isinstance(b, int):
+        raise TypeError("gcd requires integer arguments")
     a, b = abs(a), abs(b)
     while b:
         a, b = b, a % b
@@ -80,6 +88,8 @@ def gcd(a: int, b: int) -> int:
 
 def lcm(a: int, b: int) -> int:
     """Return the least common multiple of a and b."""
+    if not isinstance(a, int) or not isinstance(b, int):
+        raise TypeError("lcm requires integer arguments")
     if a == 0 or b == 0:
         return 0
     return abs(a * b) // gcd(a, b)

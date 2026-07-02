@@ -1,5 +1,7 @@
 """Comprehensive tests for the string_utils module."""
 
+import pytest
+
 from src.string_utils import (
     camel_to_snake,
     capitalize_words,
@@ -108,6 +110,14 @@ class TestTruncate:
     def test_custom_suffix(self):
         assert truncate("hello world", 8, suffix="--") == "hello --"
 
+    def test_negative_max_length_raises(self):
+        with pytest.raises(ValueError, match="max_length must be non-negative"):
+            truncate("hello", -1)
+
+    def test_max_length_shorter_than_suffix(self):
+        result = truncate("hello world", 2)
+        assert len(result) <= 2
+
 
 class TestSlugify:
     def test_basic(self):
@@ -153,6 +163,14 @@ class TestWrapText:
     def test_single_word_longer_than_width(self):
         result = wrap_text("superlongword next", width=5)
         assert "superlongword" in result
+
+    def test_zero_width_raises(self):
+        with pytest.raises(ValueError, match="Width must be positive"):
+            wrap_text("hello", width=0)
+
+    def test_negative_width_raises(self):
+        with pytest.raises(ValueError, match="Width must be positive"):
+            wrap_text("hello", width=-5)
 
 
 class TestCamelToSnake:
